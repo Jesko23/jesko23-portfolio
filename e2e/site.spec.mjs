@@ -23,6 +23,9 @@ test('resume, tabs, filters, methods and notes', async ({page,baseURL},info)=>{
     await expect(panel.locator('h3')).toHaveText(c.title)
     await expect(panel.locator('dd')).toHaveText(c.stats.map(stat=>stat.value))
     await expect(panel).toContainText(c.scope)
+    await expect(panel).toContainText(c.body)
+    expect(await panel.locator('dd').evaluateAll(all => all.every(el =>
+      el.getBoundingClientRect().width <= el.parentElement.getBoundingClientRect().width + 1))).toBeTruthy()
     await fits(page)
   }
   await tabs.last().press('ArrowRight')
@@ -43,6 +46,20 @@ test('resume, tabs, filters, methods and notes', async ({page,baseURL},info)=>{
     await details.locator('summary').click()
     await expect(details.locator('p')).toBeHidden()
   }
+  await expect(page.locator('.social a')).toHaveCount(data.profile.profiles.length)
+  for (const [i,profile] of data.profile.profiles.entries()) {
+    await expect(page.locator('.social a').nth(i)).toHaveAttribute('href',profile.url)
+  }
+  const repos = page.locator('.repos article')
+  const names = await repos.locator('a').allTextContents()
+  const pins = data.github.pinned.filter(name=>names.includes(name))
+  expect(names.slice(0,pins.length)).toEqual(pins)
+  const older = page.locator('.history summary')
+  if (await older.count()) {
+    await older.click()
+    await expect(page.locator('.history details article').last()).toBeVisible()
+    await older.click()
+  }
   const response = await page.request.get(new URL('rss.xml',baseURL).href)
   expect(response.ok()).toBe(true)
   const count = await page.evaluate(xml=>{
@@ -52,9 +69,12 @@ test('resume, tabs, filters, methods and notes', async ({page,baseURL},info)=>{
   await page.locator('.sub a').click()
   await expect(page.locator('.post')).toHaveCount(count)
   if(count){
-    await page.locator('.post').first().click()
-    await expect(page.locator('.prose')).toBeVisible()
-    await fits(page)
+    for (let i=0; i<Math.min(count,3); i++) {
+      await page.locator('.post').nth(i).click()
+      await expect(page.locator('.prose')).toBeVisible()
+      await fits(page)
+      await page.locator('.reading > a').click()
+    }
     await page.locator('nav a').first().click()
     await expect(page.locator('#cases')).toBeInViewport()
   }

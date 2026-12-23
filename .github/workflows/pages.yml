@@ -43,8 +43,8 @@ jobs:
           last=$(gh run list -w pages.yml -b main -s success -L 1 --json databaseId --jq '.[0].databaseId // empty')
           if [[ -n "$last" ]] && gh run download "$last" -n resume-state -D .cache; then
             test -s .cache/last-release.json
-          elif [[ -z "$last" || "$last" == "32273560741" ]]; then
-            echo "INITIAL_RELEASE=true" >> "$GITHUB_ENV"
+          else
+            echo "Will use the last published snapshot."
           fi
       - name: Build
         id: build

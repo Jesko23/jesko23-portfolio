@@ -30,15 +30,15 @@ export async function fetchRepos(config, isPrivateText, fetchImpl = fetch) {
     for (const row of rows) {
       if (row.private !== false || (row.visibility && row.visibility !== 'public') ||
           row.owner?.login?.toLowerCase() !== owner.toLowerCase()) continue
-      const { name, language, stargazers_count: stars, updated_at: updated } = row
+      const { name, language, stargazers_count: stars, updated_at, pushed_at } = row
+      const updated = Date.parse(pushed_at) > Date.parse(updated_at) ? pushed_at : updated_at
       if (typeof name !== 'string' || !/^[a-zA-Z0-9_.-]+$/.test(name) ||
           name === '.' || name === '..' || isPrivateText(name)) continue
       if (!Number.isSafeInteger(stars) || stars < 0 || typeof updated !== 'string' ||
           !Number.isFinite(Date.parse(updated))) throw new Error('Invalid repository metadata')
       const key = name.toLowerCase()
-      // Keep the site's old description private even if the override is removed.
       const description = Object.hasOwn(descriptions, key) ? descriptions[key]
-        : key === 'jesko23-portfolio' ? '' : row.description
+        : row.description
       const safe = text => typeof text === 'string' && !isPrivateText(text) ? text : ''
       const source = `github.com/${owner}/${name}`
       repos.set(key, {

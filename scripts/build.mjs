@@ -6,6 +6,7 @@ import { isPrivateText, assertPublic } from './privacy.mjs'
 import { fetchRepos } from './github.mjs'
 import { render } from './render.mjs'
 import { release } from './release.mjs'
+import { pack, unpack } from './snapshot.mjs'
 
 const base = (process.env.SITE_URL || 'https://jesko23.github.io/jesko23-portfolio/').replace(/\/?$/, '/')
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date())
@@ -29,7 +30,7 @@ async function getPrevious() {
   const file = process.env.GITHUB_ACTIONS ? '.cache/last-release.json' : 'dist/state.json'
   try { return JSON.parse(await text(file)) }
   catch (error) { if (error.code !== 'ENOENT') throw error }
-  if (!process.env.GITHUB_ACTIONS || process.env.INITIAL_RELEASE === 'true') return null
+  if (!process.env.GITHUB_ACTIONS) return null
   // Recovery after a long pause in Actions or an expired release artifact.
   const response = await fetch(new URL('state.json?v=' + Date.now(), base),
     { cache: 'no-store', signal: AbortSignal.timeout(20000) })
@@ -38,7 +39,9 @@ async function getPrevious() {
 }
 
 const saved = await getPrevious()
-const previous = process.env.PREVIEW_FIRST_RELEASE === '1' && !process.env.GITHUB_ACTIONS ? null : saved
+const previous = process.env.GITHUB_ACTIONS || !process.env.RELEASE_BASE
+  ? (saved ? unpack(saved) : null)
+  : unpack(JSON.parse(await text(process.env.RELEASE_BASE)))
 try {
   data.repos = await fetchRepos(github, isPrivateText)
 } catch (err) {
@@ -59,14 +62,19 @@ for (const path of [profile.avatar,profile.scene].filter(Boolean)) {
 }
 const state = release({...data, profile:{...profile,photos}},previous,today)
 state.repos = data.repos
-data.changelog = state.changelog.map(entry => data.changelog.find(seed => seed.version === entry.version) ?? entry)
+data.changelog = state.changelog.map(entry => {
+  const seed = data.changelog.find(item => item.version === entry.version)
+  return {...seed, ...entry, source: seed?.source || entry.source || 'data/profile.json#changelog'}
+})
 const changed = !previous || previous.changelog[0].version !== state.changelog[0].version
 for (const [path,html] of render(data, await text('index.html'))) files.set(path,html)
 for (const file of ['styles.css','script.js','favicon.svg']) files.set(file,await text(file))
 files.set('rss.xml',rss(posts,base,profile.name + ' · ' + ui.posts,profile.intro))
 files.set('state.json',JSON.stringify({
-  ...state,
-  changelog:state.changelog.map(entry=>({...entry, source:entry.source?.startsWith('Jesko23-') ? 'data/profile.json#changelog' : entry.source}))
+  ...pack(state),
+  changelog:state.changelog.map(({version,date,changes,source}) => ({
+    version,date,changes,source:source && !source.startsWith('Jesko23-') ? source : 'data/profile.json#changelog'
+  }))
 }))
 files.set('resume.json',JSON.stringify({
   basics: {

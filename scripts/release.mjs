@@ -33,10 +33,19 @@ function changesFor(section, rows, previous, fingerprints) {
   const changes = []
   for (const [verb, names] of [['新增', added], ['更新', edited]]) {
     if (!names.length) continue
+    if (names.length >= 3) {
+      changes.push(verb + label + ' ' + names.length + ' 项')
+      continue
+    }
     const examples = names.slice(0, 3).map(name => `「${name}」`).join('、')
-    changes.push(verb + label + examples + (names.length > 3 ? `等 ${names.length} 项` : ''))
+    changes.push(verb + label + examples)
   }
   const removed = Object.keys(previous).filter(key => !(key in current)).length
+  if (removed && added.length === removed && !edited.length) return ['更换' + label + ' ' + removed + ' 项']
+  if (added.length + edited.length + removed > 3) {
+    return [label + '中' + [['新增',added.length],['更新',edited.length],['移除',removed]]
+      .filter(([,n]) => n).map(([verb,n]) => verb + ' ' + n + ' 项').join('，')]
+  }
   if (removed) changes.push(`移除${label} ${removed} 项`)
   // Only curated lists use editorial order. Feed and API order may drift between builds.
   if (!changes.length && section !== 'repos' && section !== 'posts' &&

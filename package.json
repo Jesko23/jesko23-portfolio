@@ -10,7 +10,8 @@
     "preview": "node scripts/preview.mjs",
     "test": "node --test test/*.test.mjs",
     "check": "node scripts/check.mjs",
-    "test:ui": "playwright test"
+    "test:ui": "playwright test",
+    "sources": "node scripts/sources.mjs"
   },
   "dependencies": {
     "markdown-it": "15.2.1"

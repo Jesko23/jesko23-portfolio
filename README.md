@@ -4,9 +4,9 @@
 
 ## 改简历
 
-只改 [data/profile.json](data/profile.json)。复制同类条目，换一个稳定且唯一的 `id`，保留 `source`。案例的 `stats` 写结果，`scope` 说明样本和范围。项目的 `stage` 选「已上线」「在做」「实验」。阶段有变化时原地更新，保留 ID。方法按数组顺序展示。头像和工作台照片用去除元数据的 WebP，填 `profile.avatar` 和 `profile.scene`，后者留空会自动收起。
+只改 [data/profile.json](data/profile.json)。复制同类条目，换一个稳定且唯一的 `id`，把 `source` 改为对应来源。案例的 `stats` 写结果，`scope` 说明样本和范围。项目的 `stage` 选「已上线」「在做」「实验」。阶段有变化时原地更新，保留 ID。方法按数组顺序展示。头像使用去除元数据的 WebP，填 `profile.avatar`。当前 `profile.scene` 留空，首页只显示头像。
 
-资料只录入允许公开的部分。来源用资料库章节或 `notes/短标识`，完整路径放在本机核对报告里。数据看板和合作入口预留在 `dashboard`、`collaboration`，当前未渲染。首页项目取手动清单，下面单列 GitHub 的公开仓库。通过 `github.pinned` 按仓库名置顶，`github.descriptions` 可指定公开版简介。
+资料只录入允许公开的部分。来源用资料库章节或 `notes/短标识`，完整路径放在本机核对报告里。数据看板和合作入口预留在 `dashboard`、`collaboration`，当前未渲染。首页项目取手动清单，下面单列 GitHub 的公开仓库。通过 `github.pinned` 按仓库名置顶，`github.descriptions` 可指定公开版简介。其余仓库直接同步公开简介，最近更新时间取仓库元数据更新和代码推送中的较晚时间。
 
 ## 发笔记或动态
 
@@ -33,3 +33,9 @@ npm run preview
 打开 http://127.0.0.1:4173/ 。运行 `npm run test:ui` 可测试四档屏幕。Windows 使用已安装的 Chrome，其他平台先执行 `npx playwright install chromium --only-shell`。
 
 本地完整合并数据在 `.cache/compiled.json`，包含笔记、来源标识和更新记录。预览版本依赖本地上次构建，正式版本以线上记录为准。Pages 只发布 `dist/`，不发布原始资料及历史设计目录。公开 JSON 的 `basics` 和 `projects` 按 [JSON Resume](https://jsonresume.org/schema) 组织，内容文件化参考 [personal-site](https://github.com/mldangelo/personal-site)。
+
+## 本地核对来源
+
+把同一批 `Jesko23.json`、`Jesko23-抓取报告.md` 和 `Jesko23-个人IP库.md` 保存在仓库外。先构建，运行 `npm run sources -- "导出目录"`。如需回查原笔记，可在后面再加一个参数 `"Obsidian 仓库根目录"`。
+
+`.cache/Jesko23-网站取材.json` 和 `.cache/Jesko23-网站取材报告.md` 只留本机。核对工具按编号、行号和统计口径检查本批导出。之后从同格式的导出添加项目，可将 `source` 填为 `notes/对应条目的id`。资料库章节位置变化时需校准 `scripts/sources.mjs` 的行号映射。普通笔记与网页构建不依赖私人资料。

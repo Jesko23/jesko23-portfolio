@@ -42,7 +42,7 @@ test('excludes foreign, private and unsafe repositories and redacts untrusted fi
     row('private', { private: true }), row('unknown', { private: undefined }),
     row('internal', { visibility: 'internal' }), row('other', { owner: { login: 'other' } }),
     row('restricted'), row('..'), row('a/b'), row('safe', { description: 'restricted', language: 'restricted' }),
-    row('jesko23-portfolio', { description: 'old summary' }),
+    row('jesko23-portfolio', { description: 'restricted' }),
   ]))
   assert.deepEqual(result.map(r => r.name), ['jesko23-portfolio', 'safe'])
   assert.deepEqual(result.map(r => r.description), ['', ''])
@@ -60,4 +60,18 @@ test('retries transient errors and never returns a partial result when a page fa
   await assert.rejects(fetchRepos(config, sensitive, async () =>
     ++calls === 1 ? Response.json(Array(100).fill(row('item'))) : new Response(null, { status: 503 })), /503/)
   assert.equal(calls, 4)
+})
+
+test('follows public description changes for pinned repos without an override', async () => {
+  const result = await fetchRepos({owner:config.owner,pinned:['jesko23-portfolio']}, sensitive,
+    async () => Response.json([row('jesko23-portfolio', {description:'New public summary'})]))
+  assert.equal(result[0].description,'New public summary')
+})
+
+test('a recent push is visible when repository metadata has not changed', async () => {
+  const result = await fetchRepos(config, sensitive, async () => Response.json([
+    row('a'), row('b',{pushed_at:'2026-01-04T04:00:00Z'})
+  ]))
+  assert.equal(result[0].name,'b')
+  assert.equal(result[0].updated,'2026-01-04T04:00:00Z')
 })

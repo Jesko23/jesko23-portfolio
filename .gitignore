@@ -28,3 +28,10 @@ dist/
 .env*
 *.local.json
 *.local.md
+
+# Private source exports and local review reports
+Jesko23.json
+Jesko23-个人IP库.md
+Jesko23-抓取报告.md
+Jesko23-网站取材.json
+Jesko23-网站取材报告.md

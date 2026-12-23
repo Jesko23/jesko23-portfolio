@@ -21,7 +21,7 @@ for (const file of files) {
   if (photos.includes(path)) continue
   const body = await read(path)
   assertPublic(body,path)
-  assert.doesNotMatch(body,/个人IP库|file:\/\/|\.obsidian|[A-Za-z]:[\\/]+Users[\\/]/i)
+  assert.doesNotMatch(body,/03-Memory|个人IP库|file:\/\/|\.obsidian|[A-Za-z]:[\\/]+Users[\\/]/i)
   if (!path.endsWith('.html')) continue
   const ids = [...body.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1])
   assert.equal(new Set(ids).size,ids.length)
@@ -44,6 +44,14 @@ assert.equal((home.match(/data-stage=/g)||[]).length,data.projects.length)
 assert.equal((home.match(/<details><summary><span>/g)||[]).length,data.methods.length)
 assert.equal((feed.match(/<item>/g)||[]).length,data.posts.length)
 for(const {slug} of data.posts) assert.ok(feed.includes('/notes/'+encodeURIComponent(slug)+'/'))
-for (const row of data.cases) assert.ok(row.stats.length && row.scope && row.body)
+for (const row of data.cases) {
+  assert.ok(row.stats.length && row.scope && row.body)
+  for (const stat of row.stats) assert.ok(stat.value && stat.label)
+}
+assert.ok(data.profile.profiles.every(account => account.source))
+assert.ok(data.projects.every(item => data.ui.stages.includes(item.stage)))
+assert.ok(state.changelog.every((item,i,list) => /^v\d+\.\d+$/.test(item.version) &&
+  /^\d{4}-\d\d-\d\d$/.test(item.date) && item.changes.length && item.date <= (list[i-1]?.date ?? item.date)))
+assert.equal(new Set(state.changelog.map(item => item.version)).size,state.changelog.length)
 for (const row of [...data.changelog,...data.repos,...data.posts]) assert.ok(row.source)
 console.log('Public content, release, internal links and RSS checked.', files.filter(f=>f.isFile()).length, 'files')

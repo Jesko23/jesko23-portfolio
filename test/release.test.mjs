@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { pack, unpack } from '../scripts/snapshot.mjs'
 import { release } from '../scripts/release.mjs'
 
 const first = '2026-12-23'
@@ -68,4 +69,15 @@ test('invalid previous version or duplicate keys cannot silently overwrite histo
   assert.throws(() => release(data, { changelog: [] }, first), /Invalid release history/)
   data.projects.push(data.projects[0])
   assert.throws(() => release(data, null, first), /duplicate item/)
+})
+
+test('release snapshot round-trips and loads earlier versions without making a new release', () => {
+  const data = sample()
+  const firstRelease = release(data,null,first)
+  const packed = pack(firstRelease)
+  assert.deepEqual(unpack(firstRelease),firstRelease)
+  assert.deepEqual(unpack(JSON.parse(JSON.stringify(packed))),firstRelease)
+  assert.deepEqual(release(data,unpack(packed),second),firstRelease)
+  assert.doesNotMatch(JSON.stringify(packed.fingerprints),/\d{11}/)
+  assert.deepEqual(packed.changelog,firstRelease.changelog)
 })

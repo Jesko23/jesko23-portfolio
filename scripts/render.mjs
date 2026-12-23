@@ -27,7 +27,7 @@ function profileView(p) {
 }
 
 function caseView(items, u) {
-  return `<div role="tablist" class="tabs" aria-label="${u.nav[0]}">
+  return `<div role="tablist" class="tabs" aria-label="${u.caseList}">
     ${join(items,(item,i)=>`<button role="tab" aria-selected="${!i}" id="case-${i}" aria-controls="panel-${i}">${escape(item.tab)}</button>`)}
   </div>
   <div class="panels">${join(items,(item,i)=>`
@@ -36,7 +36,7 @@ function caseView(items, u) {
         <h3>${escape(item.title)}</h3>
         <p>${escape(item.body)}</p>
       </div>
-      <dl>${join(item.stats,s=>`<div><dt>${escape(s.label)}</dt><dd>${escape(s.value).replace(/ (件|条|组|箱|个 SKU)$/, ' <small>$1</small>')}</dd></div>`)}</dl>
+      <dl class="metrics">${join(item.stats,s=>`<div><dt>${escape(s.label)}</dt><dd>${escape(s.value).replace(/^([\d,]+) (.+)$/, '$1 <small>$2</small>')}</dd></div>`)}</dl>
       <p class="scope"><strong>${u.scope}</strong>${escape(item.scope)}</p>
     </article>`)}
   </div>`
@@ -47,6 +47,7 @@ function projectView(data,u) {
   return `<div role="group" class="filters" aria-label="${u.filter}">
     ${join(['', ...u.stages],(stage,i)=>`<button data-filter="${stage}" aria-pressed="${!i}">${stage || u.all}<small>${projects.filter(p=>!stage || p.stage === stage).length}</small></button>`)}
   </div>
+  <p class="stage-note">${u.stageNote}</p>
   <div class="project-grid" aria-live="polite">${join(projects,p=>`
     <article data-stage="${escape(p.stage)}">
       <h3>${escape(p.title)}</h3><span class="stage s${u.stages.indexOf(p.stage)}" title="${escape(p.detail || p.stage)}">${escape(p.stage)}</span>
