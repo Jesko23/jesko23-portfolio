@@ -20,3 +20,11 @@ docs/qa/screenshots/
 docs/qa/videos/
 docs/qa/architecture-fix/screenshots/
 docs/qa/architecture-fix/videos/
+
+node_modules/
+dist/
+.cache/
+.qa/
+.env*
+*.local.json
+*.local.md

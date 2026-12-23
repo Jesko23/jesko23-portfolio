@@ -1,0 +1,319 @@
+{
+  "profile": {
+    "name": "Jesko23",
+    "intro": "做跨境经营，也和 AI 一起把反复出现的问题做成工具",
+    "avatar": "assets/avatar.webp",
+    "scene": null,
+    "source": "Jesko23-个人IP库.md#09.3",
+    "profiles": [
+      {
+        "network": "X",
+        "username": "@byjesko23",
+        "url": "https://x.com/byjesko23",
+        "source": "Jesko23-个人IP库.md#09.4"
+      },
+      {
+        "network": "知乎",
+        "username": "Jesko23",
+        "url": "https://www.zhihu.com/search?type=people&q=Jesko23",
+        "hint": "搜索用户",
+        "source": "Jesko23-个人IP库.md#09.4"
+      },
+      {
+        "network": "小红书",
+        "username": "桌搭",
+        "url": "https://xhslink.cn/m/1MWkmcFF4ES",
+        "source": "Jesko23-个人IP库.md#09.4"
+      }
+    ],
+    "avatarAlt": "Jesko23 肖像",
+    "sceneAlt": "Jesko23 的工作台",
+    "evidence": "notes/profile"
+  },
+  "cases": [
+    {
+      "id": "A03",
+      "tab": "补货预警",
+      "title": "一批货已经到仓，为什么今天还不能卖？",
+      "body": "补货页显示在途和可售都为零。我核对了货件、商品链接和共享库存，发现每条明细都能对上。缺的是「接收中」这一栏。我把它单独列出，保留断货提醒，让采购看见到货进度，运营看清今天能卖多少。",
+      "scope": "60 件来自单个商品。89 条是本次核对的全部有效明细，30 个 SKU 来自扩大范围后的预警排查。",
+      "stats": [
+        {
+          "value": "60 件",
+          "label": "示例接收量"
+        },
+        {
+          "value": "89 条",
+          "label": "明细全部匹配"
+        },
+        {
+          "value": "30 个 SKU",
+          "label": "存在接收量"
+        }
+      ],
+      "source": "Jesko23-个人IP库.md#09.5/A03"
+    },
+    {
+      "id": "B07+B06",
+      "tab": "货件追踪",
+      "title": "只查一个商品，为什么还要看整票货？",
+      "body": "运费按整票结算。搜到一个商品就把其他行藏起来，分摊依据也跟着没了。我把每票货放进一张卡，搜索时只高亮命中行。后来精简发货渠道，也只改新建计划的选项，历史单据和锁定发票保留原值。",
+      "scope": "箱数和明细来自同一票抽查。渠道数另按新建发货计划可选项统计，旧单不变。",
+      "stats": [
+        {
+          "value": "14 箱",
+          "label": "抽查整票箱数"
+        },
+        {
+          "value": "7 条",
+          "label": "明细全部保留"
+        },
+        {
+          "value": "101 → 33",
+          "label": "新建可选渠道"
+        }
+      ],
+      "source": "Jesko23-个人IP库.md#09.5/B07+B06",
+      "evidence": [
+        "notes/scan-whole-shipment",
+        "notes/historical-options"
+      ]
+    },
+    {
+      "id": "C01+C03",
+      "tab": "利润核对",
+      "title": "新看板算出的利润更低，差在哪一笔？",
+      "body": "我把同月同店的费用拆开，回到原表核对，发现旧看板漏算了广告费。另一次核对库存成本时，我把采购价和估值分开列，又给缺价的 38 个 SKU 单独做了补价清单。",
+      "scope": "下列件数只统计 12 月 16 日这一批海外库存的采购成本核对，暂计金额不含运费。",
+      "stats": [
+        {
+          "value": "367 件",
+          "label": "本批库存总量"
+        },
+        {
+          "value": "156 件",
+          "label": "有价或估值"
+        },
+        {
+          "value": "211 件",
+          "label": "仍缺采购价"
+        }
+      ],
+      "source": "Jesko23-个人IP库.md#09.5/C01+C03"
+    },
+    {
+      "id": "F03",
+      "tab": "数据补采",
+      "title": "这么多组行情，哪些能放在一起比？",
+      "body": "记录再多，也可能都挤在几天里。补采跨市场的分钟行情和历史费率后，我逐组检查数据能不能连续覆盖同一段时间。没覆盖全的组也留下，标明缺口，列进续传清单，方便下次接着补。",
+      "scope": "这一轮只核对各组数据能否连续覆盖同一个 30 天窗口。",
+      "stats": [
+        {
+          "value": "69 组",
+          "label": "本轮核查"
+        },
+        {
+          "value": "59 组",
+          "label": "覆盖满 30 天"
+        },
+        {
+          "value": "10 组",
+          "label": "保留缺口"
+        }
+      ],
+      "source": "Jesko23-个人IP库.md#09.5/F03"
+    }
+  ],
+  "projects": [
+    {
+      "id": "A02",
+      "title": "商品从采购到签收",
+      "body": "按商品查采购、库存、出库和平台签收。样品也在这里登记，回头能查清货去了哪里。",
+      "stage": "已上线",
+      "detail": "商品追踪与样品登记已上线",
+      "source": "Jesko23-个人IP库.md#04/A02",
+      "evidence": "notes/ops-hub"
+    },
+    {
+      "id": "D02",
+      "title": "AI 经营问答",
+      "body": "在对话里按原有权限只读查询工作台和 ERP。核对数据来源，也检查未登录时能否被拦截。",
+      "stage": "已上线",
+      "detail": "只读工具已启用，独立问答网页已停用",
+      "source": "Jesko23-个人IP库.md#04/D02",
+      "evidence": "notes/ops-query"
+    },
+    {
+      "id": "B01",
+      "title": "采购计划与实际到货",
+      "body": "原计划和实际下单数分别保存。确认差异后，跟着采购单查入库进度，原计划仍能回看。",
+      "stage": "已上线",
+      "detail": "采购计划与审批流程已上线",
+      "source": "Jesko23-个人IP库.md#04/B01",
+      "evidence": "notes/purchase"
+    },
+    {
+      "id": "B05",
+      "title": "仓库现场拍照登记",
+      "body": "在仓库用手机连续拍照，逐张填写数量，压缩上传后锁定记录。以后从产品库就能找到照片。",
+      "stage": "已上线",
+      "detail": "手机拍照与库存登记已上线",
+      "source": "Jesko23-个人IP库.md#04/B05",
+      "evidence": "notes/photo"
+    },
+    {
+      "id": "studio",
+      "title": "内容编排工作流",
+      "body": "同一份素材按不同平台分别整理，逐篇记录草稿、送审和发布状态。目前已搭好框架。",
+      "stage": "在做",
+      "detail": "平台接入待确认",
+      "source": "notes/studio"
+    },
+    {
+      "id": "M02",
+      "title": "量化研究框架",
+      "body": "先把想法写成规则，再让 AI 转成代码。学习用历史数据回测，检验成本和风险会怎样改变判断。",
+      "stage": "在做",
+      "detail": "学习与研究阶段",
+      "source": "Jesko23-个人IP库.md#09.7/M02"
+    },
+    {
+      "id": "B11",
+      "title": "集运现场登记原型",
+      "body": "想试试用手机登记一个包裹需要几步。这版原型在局域网里运行过，现场使用情况还要核实。",
+      "stage": "实验",
+      "detail": "局域网原型，现场使用情况待核实",
+      "source": "Jesko23-个人IP库.md#04/B11"
+    },
+    {
+      "id": "D09",
+      "title": "桌面指针运动实验",
+      "body": "在选定范围内调节系统指针的移动速度，随时可以手动暂停。已在本地完成编译。",
+      "stage": "实验",
+      "detail": "本地工具，公开发布待确认",
+      "source": "Jesko23-个人IP库.md#04/D09",
+      "evidence": "notes/cursor-area"
+    }
+  ],
+  "methods": [
+    {
+      "id": "method-1",
+      "title": "先看状态，再决定怎么做",
+      "body": "货到了，平台还在接收。采购要看进度，运营要看今天能卖多少，所以我把在途、接收中和可售分开列。",
+      "source": "Jesko23-个人IP库.md#05/1"
+    },
+    {
+      "id": "method-2",
+      "title": "把总数拆回明细",
+      "body": "两份利润对不上，我先固定月份和店铺，再一项项比费用。那次查到最后，旧看板少算了一笔广告费。",
+      "source": "Jesko23-个人IP库.md#05/2"
+    },
+    {
+      "id": "method-3",
+      "title": "缺口也是结果",
+      "body": "报库存成本时，我把直接查到的采购价和估价分开写。找不到价格的商品，另交一份清单，方便逐个补。",
+      "source": "Jesko23-个人IP库.md#05/3"
+    },
+    {
+      "id": "method-4",
+      "title": "搜到一行，保留整票",
+      "body": "查一个商品时，我让那一行亮起来，其他商品照常显示。这样拿整票运费除以结算重，分摊依据还看得见。",
+      "source": "Jesko23-个人IP库.md#05/4"
+    },
+    {
+      "id": "method-5",
+      "title": "权限跟着动作走",
+      "body": "我让 AI 沿用查询者原有的权限，先验证未登录时拿不到数据。查账只读，改账、付款和发布各自保留确认步骤。",
+      "source": "Jesko23-个人IP库.md#05/5"
+    },
+    {
+      "id": "method-6",
+      "title": "先问什么会推翻结论",
+      "body": "看回测时，我先把信号和模拟成交分开，再问一句，换段时间、算上手续费和滑点，原来的判断还站得住吗？",
+      "source": "Jesko23-个人IP库.md#05/6"
+    },
+    {
+      "id": "method-7",
+      "title": "知道什么时候收手",
+      "body": "独立问答页试过一版，后来我叫停了。原来的工作台和只读查询留着，停掉的方案也记下来，免得下次重做。",
+      "source": "Jesko23-个人IP库.md#05/7",
+      "evidence": "notes/read-only"
+    },
+    {
+      "id": "method-8",
+      "title": "让下一个人接得上",
+      "body": "交接时，索引帮人找到原件，手册写清操作步骤。做过的决定还要注明日期、依据和适用范围，方便接手的人复核。",
+      "source": "Jesko23-个人IP库.md#05/8",
+      "evidence": "notes/keep-original"
+    }
+  ],
+  "posts": [],
+  "changelog": [
+    {
+      "version": "v1.1",
+      "date": "2026-12-23",
+      "changes": [
+        "加入项目筛选、工作笔记和 RSS，开始同步公开仓库。"
+      ],
+      "source": "data/profile.json"
+    },
+    {
+      "version": "v1.0",
+      "date": "2026-12-22",
+      "changes": [
+        "完成个人主页初稿，整理跨境经营案例和工作方法。"
+      ],
+      "source": "Jesko23-个人IP库.md#09.7/M01",
+      "evidence": "notes/portfolio-local"
+    }
+  ],
+  "dashboard": [],
+  "collaboration": [],
+  "github": {
+    "owner": "Jesko23",
+    "pinned": [
+      "jesko23-portfolio"
+    ],
+    "descriptions": {
+      "jesko23-portfolio": "Jesko23 的个人主页，记录跨境经营案例、工具与工作笔记。"
+    }
+  },
+  "ui": {
+    "site": "跨境经营与 AI 工作流",
+    "nav": [
+      "代表案例",
+      "项目清单",
+      "工作方法",
+      "内容与更新"
+    ],
+    "kickers": [
+      "Case studies",
+      "Projects",
+      "Approach",
+      "Journal"
+    ],
+    "home": "首页",
+    "skip": "跳至正文",
+    "all": "全部",
+    "scope": "统计范围",
+    "filter": "项目阶段",
+    "stages": [
+      "已上线",
+      "在做",
+      "实验"
+    ],
+    "github": "GitHub 公开仓库",
+    "pin": "置顶",
+    "star": "Star",
+    "updated": "更新于",
+    "posts": "工作笔记",
+    "list": "全部笔记",
+    "back": "返回首页",
+    "archive": "版本记录",
+    "more": "查看早期版本",
+    "feed": "订阅 RSS",
+    "empty": "暂无公开记录",
+    "top": "回到顶部",
+    "notesNav": "笔记目录"
+  }
+}

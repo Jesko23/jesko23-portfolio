@@ -1,37 +1,77 @@
-name: Deploy static site to GitHub Pages
+name: Publish Jesko23
 
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '23 * * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - name: Restore the last successful release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          last=$(gh run list -w pages.yml -b main -s success -L 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [[ -n "$last" ]] && gh run download "$last" -n resume-state -D .cache; then
+            test -s .cache/last-release.json
+          elif [[ -z "$last" || "$last" == "32273560741" ]]; then
+            echo "INITIAL_RELEASE=true" >> "$GITHUB_ENV"
+          fi
+      - name: Build
+        id: build
+        run: npm run build
+      - run: npm run check
+      - name: Test the desktop and mobile site
+        if: github.event_name != 'schedule'
+        run: |
+          npx playwright install chromium --only-shell
+          npm run test:ui
+      - name: Store release state
+        run: cp dist/state.json .cache/last-release.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resume-state
+          path: .cache/last-release.json
+          include-hidden-files: true
+          retention-days: 30
       - name: Configure Pages
+        if: github.event_name != 'schedule' || steps.build.outputs.changed == 'true'
         uses: actions/configure-pages@v6
-
-      - name: Upload static site
+      - name: Upload site
+        if: github.event_name != 'schedule' || steps.build.outputs.changed == 'true'
         uses: actions/upload-pages-artifact@v5
         with:
-          path: .
-
-      - name: Deploy to GitHub Pages
+          path: dist
+      - name: Publish
+        if: github.event_name != 'schedule' || steps.build.outputs.changed == 'true'
         id: deployment
         uses: actions/deploy-pages@v5

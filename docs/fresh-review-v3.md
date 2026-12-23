@@ -11,24 +11,23 @@
 ## 分屏状态
 
 <!-- identity-section:hero status=pass -->
-- Hero：当前职位与目标职位明确分开；郑子杰 / JESKO-23、公司、年份及肖像来源一致；无假 KPI 或装饰性身份连线。
+- 此处为早期履历方案，已按新版公开范围隐去。
 
 <!-- identity-section:capabilities status=pass -->
-- Capabilities：三项能力有真实项目证据；公司项目归属与量化脱敏属性清楚；桌面三列、移动端单列契约已记录。
+- 此处为早期履历方案，已按新版公开范围隐去。
 
 <!-- identity-section:crossborder status=pass -->
-- 黑豆跨境集群：采购 -> 库存 -> 物流后分支到 FBA / 海外仓；公司项目与个人参与范围清楚；未提供真实截图的界面槽明确标记为 `ILLUSTRATIVE / REPLACE-LATER`。
+- 此处为早期履历方案，已按新版公开范围隐去。
 
 <!-- identity-section:quant status=pass -->
-- HeidouAI Quant：五层架构为 code-native 摘要；用户提供的完整脱敏架构图作为可放大来源证据；公司项目、已实现范围与唯一风险声明清楚。
+- 此处为早期履历方案，已按新版公开范围隐去。
 
 <!-- identity-section:timeline status=pass -->
-- Timeline：历史证书注明 2025 过期；时间线在 NOW 结束；CURRENT 与 TARGET 分开；联系区独立于时间线。
+- 此处为早期履历方案，已按新版公开范围隐去。
 
 ## 已确认事实来源
 
-- 用户提供的个人资料、公司经历、项目时间线、技术栈、每日 09:00 异常跟进、联系方式与社交账号。
-- 用户提供的真人职业照、Microsoft 历史认证截图与 HeidouAI 脱敏架构图。
+- 旧版个人履历和参考图片不用于本版。
 - 移动端重排与可访问性执行规则见 `docs/reference-production-plan.md` 的 `Responsive implementation contract`。
 
 ## 后续门禁
