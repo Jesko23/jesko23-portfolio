@@ -20,7 +20,7 @@
 
 ## 本机检查
 
-建议使用 Node.js 24，在根目录执行以下命令。首次构建需能访问 GitHub API。
+建议使用 Node.js 24，在根目录执行以下命令。交付源码包带有当次发布快照。全新克隆会从网站读取版本记录，请确保首次构建能访问 GitHub Pages。
 
 ```sh
 npm ci --ignore-scripts
@@ -32,7 +32,7 @@ npm run preview
 
 打开 http://127.0.0.1:4173/ 。运行 `npm run test:ui` 可测试四档屏幕。Windows 使用已安装的 Chrome，其他平台先执行 `npx playwright install chromium --only-shell`。
 
-本地完整合并数据在 `.cache/compiled.json`，包含笔记、来源标识和更新记录。预览版本依赖本地上次构建，正式版本以线上记录为准。Pages 只发布 `dist/`，不发布原始资料及历史设计目录。公开 JSON 的 `basics` 和 `projects` 按 [JSON Resume](https://jsonresume.org/schema) 组织，内容文件化参考 [personal-site](https://github.com/mldangelo/personal-site)。
+本地完整合并数据在 `.cache/compiled.json`，包含笔记、来源标识和更新记录。本地先读上次构建的 `dist/state.json`，其次读交付包的 `.cache/last-release.json`，缺少两者时从线上恢复。正式版本以线上记录为准。Pages 只发布 `dist/`，不发布原始资料及历史设计目录。公开 JSON 的 `basics` 和 `projects` 按 [JSON Resume](https://jsonresume.org/schema) 组织，内容文件化参考 [personal-site](https://github.com/mldangelo/personal-site)。
 
 ## 本地核对来源
 

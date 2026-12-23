@@ -29,7 +29,7 @@ test('reads public top-level Markdown, preferring metadata over filename dates',
   assert.equal(posts.length, 2)
   assert.deepEqual(posts[0], {
     title: '更新: 记录', slug: '第二 篇', summary: '文章概要', date: '2026-02-01', html: '<p>正文</p>\n',
-    source: 'content/2024-02-29-old.md',
+    source: 'content/2024-02-29-old.md', file:'content/2024-02-29-old.md',
   })
   assert.equal(posts[1].source, 'content/2025-01-01-中文.MD')
   assert.equal(posts[1].slug, '2025-01-01-中文')
@@ -47,6 +47,7 @@ test('keeps source references in metadata only, including front matter overrides
   })
   const posts = await readPosts(dir)
   assert.equal(posts[0].source, '内部记录 #23')
+  assert.equal(posts[0].file, 'content/2026-03-01-file.md')
   assert.equal(posts[0].html, '<p>正文</p>\n')
   assert.equal(posts[0].summary, '正文')
   assert.equal(posts[1].html, '<p>摘要</p>\n')

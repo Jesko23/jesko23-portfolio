@@ -26,7 +26,9 @@ function changesFor(section, rows, previous, fingerprints) {
     if (!row[id] || !row[title] || key in current) {
       throw new Error(`Invalid or duplicate item in ${section}`)
     }
-    current[key] = hash(row)
+    // Site paths are for local source lookup. A rename with a stable slug is editorially neutral.
+    const value = section === 'posts' ? {...row, file:undefined} : row
+    current[key] = hash(value)
     if (!(key in previous)) added.push(row[title])
     else if (current[key] !== previous[key]) edited.push(row[title])
   }
@@ -74,7 +76,11 @@ export function release(data, previous, date) {
     const entries = changesFor(section, data[section] ?? [], previous?.fingerprints[section] ?? {}, fingerprints)
     if (!previous || !entries.length) continue
     changes.push(...entries)
-    if (section === 'posts') sources.add('content/')
+    if (section === 'posts') {
+      const touched = data.posts.filter(p=>previous.fingerprints.posts[hash(p.slug)] !== fingerprints.posts[hash(p.slug)])
+      for(const p of touched) sources.add(p.file || 'content/')
+      if(Object.keys(previous.fingerprints.posts).some(key=>!(key in fingerprints.posts))) sources.add('content/')
+    }
     else if (section === 'repos' && data.github?.owner) {
       sources.add(`https://api.github.com/users/${encodeURIComponent(data.github.owner)}/repos`)
     } else sources.add('data/profile.json#' + section)

@@ -102,7 +102,7 @@ export async function readPosts(dir) {
     const date = await postDate(dir, name, fields.date)
     const html = md.renderer.render(tokens, md.options, env)
     const source = fields.source || 'content/' + name
-    posts.push({ slug, title, date, summary, html, source })
+    posts.push({ slug, title, date, summary, html, source, file:'content/' + name })
   }
   return posts.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug, 'zh-CN'))
 }

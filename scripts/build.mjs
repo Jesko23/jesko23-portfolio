@@ -27,21 +27,28 @@ for (const {url} of profile.profiles) {
 assertPublic(JSON.stringify(data), 'profile or content')
 
 async function getPrevious() {
-  const file = process.env.GITHUB_ACTIONS ? '.cache/last-release.json' : 'dist/state.json'
-  try { return JSON.parse(await text(file)) }
-  catch (error) { if (error.code !== 'ENOENT') throw error }
-  if (!process.env.GITHUB_ACTIONS) return null
+  const candidates = process.env.GITHUB_ACTIONS
+    ? ['.cache/last-release.json']
+    : [process.env.RELEASE_BASE, 'dist/state.json', '.cache/last-release.json'].filter(Boolean)
+  for (const file of candidates) {
+    try { return JSON.parse(await text(file)) }
+    catch (error) { if (error.code !== 'ENOENT') throw error }
+  }
   // Recovery after a long pause in Actions or an expired release artifact.
-  const response = await fetch(new URL('state.json?v=' + Date.now(), base),
-    { cache: 'no-store', signal: AbortSignal.timeout(20000) })
-  if (!response.ok) throw new Error('Cannot recover last release. HTTP ' + response.status)
-  return response.json()
+  let lastError
+  for (let attempt=0;attempt<3;attempt++) {
+    try {
+      const response = await fetch(new URL('state.json?v=' + Date.now(),base),
+        {cache:'no-store',signal:AbortSignal.timeout(10000)})
+      if (!response.ok) throw new Error('Cannot recover last release. HTTP ' + response.status)
+      return await response.json()
+    } catch(error) { lastError = error }
+  }
+  throw lastError
 }
 
 const saved = await getPrevious()
-const previous = process.env.GITHUB_ACTIONS || !process.env.RELEASE_BASE
-  ? (saved ? unpack(saved) : null)
-  : unpack(JSON.parse(await text(process.env.RELEASE_BASE)))
+const previous = unpack(saved)
 try {
   data.repos = await fetchRepos(github, isPrivateText)
 } catch (err) {
@@ -67,8 +74,8 @@ data.changelog = state.changelog.map(entry => {
   return {...seed, ...entry, source: seed?.source || entry.source || 'data/profile.json#changelog'}
 })
 const changed = !previous || previous.changelog[0].version !== state.changelog[0].version
-for (const [path,html] of render(data, await text('index.html'))) files.set(path,html)
-for (const file of ['styles.css','script.js','favicon.svg']) files.set(file,await text(file))
+for (const [path,html] of render(data, (await text('index.html')).replaceAll('\r\n','\n'))) files.set(path,html)
+for (const file of ['styles.css','script.js','favicon.svg']) files.set(file,(await text(file)).replaceAll('\r\n','\n'))
 files.set('rss.xml',rss(posts,base,profile.name + ' · ' + ui.posts,profile.intro))
 files.set('state.json',JSON.stringify({
   ...pack(state),
@@ -99,7 +106,7 @@ for (const [path,content] of files) {
 }
 // Preserve local output on rebuild, including files whose articles went back to draft.
 if (await lstat(dist).catch(err => { if (err.code !== 'ENOENT') throw err })) {
-  if (await realpath(dist) !== dist || !saved) throw new Error('Unexpected dist directory')
+  if (await realpath(dist) !== dist || !(await lstat(join(dist,'state.json'))).isFile()) throw new Error('Unexpected dist directory')
   await rename(dist,join(cache,'previous-' + Date.now()))
 }
 await rename(staging,dist)

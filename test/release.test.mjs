@@ -81,3 +81,16 @@ test('release snapshot round-trips and loads earlier versions without making a n
   assert.doesNotMatch(JSON.stringify(packed.fingerprints),/\d{11}/)
   assert.deepEqual(packed.changelog,firstRelease.changelog)
 })
+
+test('records the changed Markdown file even with a custom slug and note source',()=>{
+  const data = sample()
+  const initial = release(data,null,first)
+  data.posts.push({slug:'sample',title:'笔记',file:'content/note.md',source:'notes/sample',html:'<p>one</p>'})
+  const added = release(data,initial,second)
+  assert.equal(added.changelog[0].source,'content/note.md')
+  const post = data.posts[0]
+  post.file = 'content/moved.md'
+  assert.deepEqual(release(data,added,second),added)
+  post.html = '<p>two</p>'
+  assert.equal(release(data,added,second).changelog[0].source,'content/moved.md')
+})

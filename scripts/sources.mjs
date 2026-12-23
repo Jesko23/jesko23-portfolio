@@ -114,10 +114,12 @@ function annotate(row) {
 const publicEdition = Object.fromEntries(groups.map(key=>[key,key==='profile'?annotate(compiled.profile):compiled[key].map(annotate)]))
 const used = new Set()
 const addRefs = (row,...refs) => row.sources.push(...refs)
-publicEdition.profile.profiles = compiled.profile.profiles.map((p,i)=>{
+publicEdition.profile.profiles = compiled.profile.profiles.map(p=>{
   const account = input.profile.accounts.find(item=>item.platform===p.network)
   assert.equal(p.username,account.handle||account.focus)
-  return {...p,sources:[...account.sources,ip(String(993+i))]}
+  const line = library.findIndex(l=>l.startsWith('| '+p.network+' | '))
+  assert.ok(line>=0,'Account missing in IP library')
+  return {...p,sources:[...account.sources,ip(String(line+1))]}
 })
 for(const c of publicEdition.cases) {
   const original = rows.get(c.id)
@@ -158,7 +160,9 @@ for(const post of publicEdition.posts) {
   }
   if(post.slug==='receiving') {
     assert.doesNotMatch(post.html,/60 件|89 条|30 个 SKU/)
-    addRefs(post,...rows.get('transit-logic').sources)
+    const caveat = report.split('\n').findIndex(line=>line.startsWith('- **补货预警**') && line.includes('待确认'))
+    assert.ok(caveat>=0,'Recheck stock case status in the updated report')
+    addRefs(post,...rows.get('transit-logic').sources,{path:'Jesko23-抓取报告.md',lines:String(caveat+1)})
   }
 }
 for(const item of publicEdition.changelog) {
@@ -166,7 +170,13 @@ for(const item of publicEdition.changelog) {
   item.sources = item.source.split('、').map(path=>({path}))
   if(item.version==='v1.1') addRefs(item,...rows.get('portfolio-local').sources,{path:'content/receiving.md'})
   if(item.version==='v1.2') addRefs(item,ip('203-215'),{path:'content/shipment-search.md'})
-  if(item.version==='v1.3') addRefs(item,...publicEdition.cases.flatMap(c=>c.sources))
+  if(item.version==='v1.3') {
+    const cases = ['zero-sales','read-only','traceable-reading','historical-options']
+    addRefs(item,...cases.flatMap(id=>rows.get(id)?.sources ?? []),
+      ip('215-217'),ip('539-545'),ip('305'),ip('663-669'),
+      {path:'content/receiving.md'},{path:'content/shipment-search.md'})
+  }
+
 }
 JSON.stringify(publicEdition,(name,value)=>{
   if(name==='path'&&references.has(value)) used.add(value)
